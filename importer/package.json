@@ -1,0 +1,24 @@
+{
+  "name": "mini-morning-brief-importer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Loads the daily price CSV into PostgreSQL",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/import-prices.ts",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.1.2"
+  }
+}
