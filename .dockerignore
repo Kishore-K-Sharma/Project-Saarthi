@@ -1,0 +1,6 @@
+# Only the importer builds from the repo root (it needs data/ as well as its own code).
+*
+!importer
+!data
+importer/node_modules
+importer/.env
