@@ -1,0 +1,403 @@
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --border: #e1e4ea;
+  --text: #171c26;
+  --muted: #5c6575;
+  --accent: #1f3a8a;
+
+  --critical: #b42318;
+  --critical-bg: #fde8e6;
+  --caution: #93500a;
+  --caution-bg: #fdefd3;
+  --info: #175cd3;
+  --info-bg: #e3eefd;
+
+  --up: #117a45;
+  --down: #b42318;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+/* Layout */
+
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner,
+.page,
+.footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+}
+
+.brand {
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-link {
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav-link[aria-current='page'] {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.page {
+  padding-top: 24px;
+  padding-bottom: 32px;
+}
+
+.footer {
+  padding-bottom: 32px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 20px;
+}
+
+.page-head h1 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.as-of {
+  color: var(--muted);
+  min-height: 1.5em;
+}
+
+/* Controls */
+
+.date-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.date-picker input {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-quiet {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.notice-error {
+  border-color: #f3c2bd;
+  background: var(--critical-bg);
+  color: var(--critical);
+  margin-bottom: 16px;
+}
+
+/* Brief cards */
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.card-critical {
+  border-left-color: var(--critical);
+}
+
+.card-caution {
+  border-left-color: #d98a14;
+}
+
+.card-info {
+  border-left-color: var(--info);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-symbol {
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.card-name {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.card-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-close {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.card-change {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.card-change.up {
+  color: var(--up);
+}
+
+.card-change.down {
+  color: var(--down);
+}
+
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* The level is written out as well as coloured, so it doesn't rely on colour alone. */
+.flag-level {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.flag-critical {
+  background: var(--critical-bg);
+  color: var(--critical);
+}
+
+.flag-caution {
+  background: var(--caution-bg);
+  color: var(--caution);
+}
+
+.flag-info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.flag-muted {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.card-sentence {
+  font-size: 0.95rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Watchlist */
+
+.stock-section {
+  margin-bottom: 24px;
+}
+
+.stock-section h2 {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.stock-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.stock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.stock-row + .stock-row {
+  border-top: 1px solid var(--border);
+}
+
+.stock-symbol {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.stock-name {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.empty {
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
