@@ -34,6 +34,8 @@ Ports and database credentials can be changed by copying `.env.example` to `.env
 
 Each folder has its own `.env.example`. You still need a PostgreSQL to point at; `docker compose up db` gives you one on port 5433.
 
+Run each block in its own terminal, from the root of the repo. Start the API first, because its migrations create the tables.
+
 ```bash
 # API
 cd api
@@ -41,14 +43,18 @@ cp .env.example .env
 npm ci
 npm run migrate:up
 npm run start:dev
+```
 
+```bash
 # Importer
 cd importer
 cp .env.example .env
 npm ci
 npm start                          # defaults to ../data/prices.csv
 npm start -- --file other.csv      # or point it at another file
+```
 
+```bash
 # Web
 cd web
 cp .env.example .env.local
@@ -59,11 +65,9 @@ npm run dev
 ### Tests
 
 ```bash
-cd api && npm test          # brief engine: calculations, every flag rule, ordering, sentence
-cd importer && npm test     # CSV reading, row validation and duplicate handling
+(cd api && npm ci && npm test)         # brief engine: calculations, every flag rule, ordering, sentence
+(cd importer && npm ci && npm test)    # CSV reading, row validation and duplicate handling
 ```
-
-GitHub Actions runs both, plus lint, type-check and the web build, on every push to `main` and on pull requests.
 
 ## API
 
@@ -94,7 +98,7 @@ The sample file has 445 data rows. The importer keeps 441 and skips 4:
 | 145 | BHARATCHEM 2026-12-11, volume is blank | Skipped. Line 176 has a complete row for the same day, and that one is loaded |
 | 153 | ALPHAENG 2026-11-04, identical copy of line 7 | Skipped as an exact duplicate |
 | 322 | CORALBANK, date is `2026-13-01` | Skipped. There is no month 13 and no way to know what was meant |
-| 395 | EVERGREENFMCG 2026-12-04, close is `-5` and high is below low | Skipped. Line 177 has a sane row for the same day |
+| 395 | EVERGREENFMCG 2026-12-04, close is `-5` and high is below low | Skipped. Line 177 has a valid row for the same day |
 
 I skip bad rows and log them, I don't try to repair them. If I guessed a volume or a date, the brief would show a number nobody reported. Losing a day is the smaller problem: the 20-day window just reaches back one day further.
 
@@ -128,23 +132,4 @@ Running the import again doesn't create duplicates. The primary key on `daily_pr
 - **Importer in Node.js:** Python was preferred, but this way the whole project is in one language. Node 24 runs the TypeScript files directly, so there is no build step.
 - **Migrations run when the API starts:** this keeps local setup to one command. With several API instances I would run them as a separate deploy step.
 
-From the optional extras I did the date picker and the GitHub Actions workflow.
-
-## Deploying
-
-- **Database:** create a free PostgreSQL (Neon works well) and copy its connection string.
-- **API:** deploy `api/` as a Docker web service (for example on Render). Set `DATABASE_URL` and set `WEB_ORIGIN` to the Vercel URL. Migrations run on start.
-- **Data:** run the importer once from your machine with `DATABASE_URL` pointing at the hosted database.
-- **Web:** import the repo in Vercel, set the root directory to `web`, and set `NEXT_PUBLIC_API_URL` to the API's URL.
-
-## What I would improve with more time
-
-- Automated tests for the endpoints and SQL queries against a real PostgreSQL. Only the engine and the importer have tests now.
-- Tests for the web app.
-- Share the response types between the API and the web app. They are written twice at the moment.
-- Save rejected rows in a table so they can be reviewed later, not only in the log.
-- Tell apart "didn't trade" and "row is missing". Both look the same today.
-
-## Time spent
-
-_Roughly X hours._
+From the optional extras I did the date picker.
