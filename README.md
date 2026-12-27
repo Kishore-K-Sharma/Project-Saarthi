@@ -2,7 +2,9 @@
 
 Add stocks to a watchlist and get a short brief for each one, based on end-of-day prices. The brief only reports numbers and flags. It gives no advice or predictions.
 
-**Live app:** _add the Vercel link here_
+**Live app:** https://project-saarthi-xi.vercel.app
+
+The API is at https://project-saarthi.onrender.com. It's on a free plan and goes to sleep when nobody uses it, so the first load can take up to a minute.
 
 ## What's in the repo
 
@@ -21,7 +23,7 @@ You need Docker. To run the pieces outside Docker you need Node.js 24 or newer.
 docker compose up --build
 ```
 
-That starts PostgreSQL, the API (which applies the migrations on start), runs the importer once, then starts the web app.
+This starts the database and the API, loads the CSV, and then starts the web app.
 
 - Web app: http://localhost:3000
 - API: http://localhost:4000
@@ -119,17 +121,26 @@ WARNING line 322 skipped: invalid date '2026-13-01' | 2026-13-01,CORALBANK,Coral
 INFO prices.csv: 445 rows read, 441 valid, 4 skipped. daily_prices: 441 new, 0 already present, 441 total.
 ```
 
-Running the import again doesn't create duplicates. The primary key on `daily_prices` is `(symbol, trade_date)` and the importer upserts on it, all in one transaction. If a corrected file is imported later, the new values replace the old ones. The table also has check constraints on prices and volume as a second line of defence.
+You can run the import as many times as you like without getting duplicates. Each stock can only have one row per day, so importing the same day again updates that row. If something fails halfway, nothing is saved. The database also refuses negative prices and volumes, in case a bad row ever gets past the importer.
 
 ## Design decisions
 
-- **Brief engine:** plain functions that take a list of prices and return a card. No database or NestJS in there, so the tests just build a price history in memory.
-- **Decimals:** the facts are calculated with `decimal.js`. With normal floats, a move from 1.10 to 1.155 comes out as 4.999999999999994% and would miss the 5% flag. Flags use the unrounded value, so a 4.996% move is displayed as 5.00% but is still a "Notable move".
-- **Previous 20 days:** counted per stock. If a stock didn't trade on a day, that day isn't part of its window.
-- **Stock with no row on the brief date:** the assignment doesn't cover this. I show a card saying there is no price for that date. Showing an older close under "Data as of 17 Dec" would be misleading.
-- **Card order:** flag level, then size of the move. Stocks without a day change go last, and ties are sorted by symbol.
-- **No ORM:** there are three tables and a few queries. I used `pg` with SQL migrations (`node-pg-migrate`).
-- **Importer in Node.js:** Python was preferred, but this way the whole project is in one language. Node 24 runs the TypeScript files directly, so there is no build step.
-- **Migrations run when the API starts:** this keeps local setup to one command. With several API instances I would run them as a separate deploy step.
+- **Brief engine:** I kept the calculations separate from the API and the database. They are plain functions, so they are easy to test.
+- **Decimals:** normal JavaScript numbers are slightly off sometimes. A move from 1.10 to 1.155 is exactly 5%, but comes out as 4.999999999999994% and would miss the "Large move" flag. I used `decimal.js` to avoid that.
+- **Rounding:** flags are checked before rounding. A 4.996% move shows as 5.00% on the card but is still a "Notable move".
+- **Previous 20 days:** these are the last 20 days that stock actually traded, not calendar days.
+- **No price on the selected date:** the assignment doesn't say what to do here. I show a card saying there is no price for that date, because showing an older price could mislead someone.
+- **Card order:** when two cards have the same flag level and the same move, they are sorted by symbol. Stocks without enough history go last.
+- **No ORM:** there are only three tables and a few queries, so I wrote the SQL myself.
+- **Importer in Node.js:** Python was preferred, but I wanted to keep the whole project in one language.
+- **Migrations:** they run when the API starts, so there is no extra setup step.
 
 From the optional extras I did the date picker.
+
+## What I would improve with more time
+
+- Add tests for the API and the web app. Right now only the brief engine and the importer have them.
+- Run the tests automatically on every push.
+- Save the skipped rows in a table, so they can be checked later without digging through logs.
+- Show how many stocks went up and down in each sector at the top of the brief.
+- Give each user their own watchlist. At the moment everyone shares the same one.
